@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan QR Presensi — SMAN 12 Berau</title>
+<style>body{font-family:system-ui,sans-serif;background:#061f2d;color:#fff;text-align:center;max-width:480px;margin:auto;padding:16px}button{font-size:1.2rem;padding:16px;width:100%;border:0;border-radius:12px;background:#ffc857;color:#08324a}</style>
+</head>
+<body>
+<h1>Scan QR Presensi</h1>
+<div id="reader"></div>
+<p id="info">Tekan tombol, izinkan kamera, lalu arahkan ke QR.</p>
+<button id="mulai">Buka kamera</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+const APP_URL = 'TEMPEL_URL_EXEC_DI_SINI';
+const info = document.getElementById('info'), tombol = document.getElementById('mulai');
+tombol.onclick = () => {
+  const k = new Html5Qrcode('reader', { experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+  let selesai = false;
+  tombol.hidden = true;
+  k.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, t => {
+    const m = t.match(/[?&]k=(\w+)/);
+    if (!m || selesai) return;
+    selesai = true;
+    location.replace(APP_URL + '?k=' + m[1]);
+  }, () => {}).catch(e => { info.textContent = 'Kamera gagal dibuka: ' + e; tombol.hidden = false; });
+};
+</script>
+</body>
+</html>
